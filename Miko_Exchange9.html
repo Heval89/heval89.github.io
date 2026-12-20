@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <meta name="theme-color" content="#0E131A" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="description" content="M.I.K.O Exchange" />
+  <title>M.I.K.O Exchange</title>
+  <style>
+    :root {
+      --bg: #0E131A; --card: #1A2330; --input: #18212D; --line: #243042;
+      --text: #E8EEF6; --muted: #8896A8; --primary: #1E6BFF; --amber: #FF9F1C;
+      --ok: #3ECF8E; --danger: #EF6F7C; --radius: 16px;
+      --shadow: 0 4px 24px rgba(0,0,0,0.28);
+    }
+    [data-theme="light"] {
+      --bg: #F3F6F9; --card: #FFFFFF; --input: #EEF2F6; --line: #DFE6EE;
+      --text: #17202B; --muted: #566475; --primary: #1A56D6;
+      --shadow: 0 4px 20px rgba(0,0,0,0.08);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg); color: var(--text);
+      min-height: 100vh; min-height: 100dvh; padding-bottom: 24px;
+      transition: background .3s, color .3s;
+    }
+    .header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 14px 10px; position: sticky; top: 0; z-index: 20;
+      background: color-mix(in srgb, var(--bg) 90%, transparent);
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.05rem; }
+    .orbit-wrap { width: 30px; height: 30px; position: relative; flex-shrink: 0; }
+    .orbit-ring {
+      width: 20px; height: 20px; border: 3px solid var(--primary); border-radius: 50%;
+      position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
+    }
+    .orbit-planet {
+      width: 7px; height: 7px; background: var(--amber); border-radius: 50%;
+      position: absolute; top: 50%; left: 50%; margin: -3.5px 0 0 -3.5px;
+      animation: orbitSpin 3.5s linear infinite;
+      box-shadow: 0 0 6px rgba(255,159,28,.55);
+    }
+    @keyframes orbitSpin {
+      from { transform: rotate(0deg) translateX(13px) rotate(0deg); }
+      to { transform: rotate(360deg) translateX(13px) rotate(-360deg); }
+    }
+    .header-actions { display: flex; gap: 8px; align-items: center; }
+    .icon-btn {
+      background: var(--card); border: 1px solid var(--line); color: var(--text);
+      min-width: 38px; height: 38px; padding: 0 10px; border-radius: 11px;
+      font-size: .78rem; font-weight: 700; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .icon-btn:active { transform: scale(.92); }
+    .theme-btn, .info-btn { width: 38px; padding: 0; font-size: 1rem; }
+    .info-btn { font-family: Georgia, serif; font-style: italic; }
+
+    .status-bar {
+      display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 12px 0;
+      max-width: 440px; margin: 0 auto;
+    }
+    .pill {
+      font-size: .68rem; font-weight: 600; padding: 4px 10px; border-radius: 20px;
+      border: 1px solid var(--line); background: var(--card); color: var(--muted);
+    }
+    .pill.hidden { display: none; }
+    .pill.offline { color: var(--amber); border-color: color-mix(in srgb, var(--amber) 50%, var(--line)); }
+    .pill.online { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 45%, var(--line)); }
+    .pill.change-up { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 45%, var(--line)); }
+    .pill.change-down { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 45%, var(--line)); }
+    .pill.file { color: #19C3E6; border-color: color-mix(in srgb, #19C3E6 45%, var(--line)); }
+
+    .container {
+      max-width: 440px; margin: 0 auto; padding: 12px 12px 0;
+      display: flex; flex-direction: column; gap: 11px;
+    }
+    .card {
+      background: var(--card); border-radius: var(--radius); padding: 13px;
+      box-shadow: var(--shadow); border: 1px solid var(--line);
+    }
+    .card-title {
+      font-size: .78rem; color: var(--muted); margin-bottom: 9px; font-weight: 500;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .old-new-btn {
+      border: 1px solid var(--line); background: var(--input); color: var(--text);
+      font-size: .72rem; font-weight: 700; padding: 5px 12px; border-radius: 20px; cursor: pointer;
+    }
+    .old-new-btn.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+    label { display: block; font-size: .75rem; color: var(--muted); margin-bottom: 4px; }
+    input[type="text"] {
+      width: 100%; background: var(--input); border: 1px solid var(--line); color: var(--text);
+      border-radius: 12px; padding: 11px 12px; font-size: 1rem; outline: none;
+    }
+    input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 20%, transparent); }
+    input.invalid { border-color: var(--danger); }
+    .rates-row { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+    .sync-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+    .sync-btn {
+      display: flex; align-items: center; justify-content: center; gap: 5px;
+      padding: 10px 6px; border-radius: 12px; border: 1px solid var(--line);
+      background: var(--input); color: var(--text); font-size: .78rem; font-weight: 600; cursor: pointer;
+    }
+    .sync-btn.central { border-color: color-mix(in srgb, var(--primary) 45%, var(--line)); }
+    .sync-btn.market { border-color: color-mix(in srgb, var(--amber) 45%, var(--line)); }
+    .sync-btn.loading { opacity: .65; pointer-events: none; }
+    .sync-btn.source-active.central {
+      background: color-mix(in srgb, var(--primary) 22%, var(--input));
+      border-color: var(--primary); box-shadow: 0 0 16px rgba(30,107,255,.35);
+    }
+    .sync-btn.source-active.market {
+      background: color-mix(in srgb, var(--amber) 20%, var(--input));
+      border-color: var(--amber); box-shadow: 0 0 16px rgba(255,159,28,.35);
+    }
+    .sync-btn .spin {
+      width: 13px; height: 13px; border: 2px solid currentColor; border-top-color: transparent;
+      border-radius: 50%; animation: spin .7s linear infinite; display: none;
+    }
+    .sync-btn.loading .spin { display: block; }
+    .sync-btn.loading .ico { display: none; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .sync-status { font-size: .7rem; color: var(--muted); text-align: center; margin-top: 7px; min-height: 1.15em; }
+    .sync-status.ok { color: var(--ok); }
+    .sync-status.err { color: var(--danger); }
+
+    .convert-box { display: flex; flex-direction: column; gap: 8px; align-items: center; }
+    .amount-field { width: 100%; position: relative; }
+    .amount-field input {
+      font-size: 1.4rem; font-weight: 700; text-align: left;
+      padding-left: 72px; padding-right: 42px; direction: ltr;
+    }
+    .amount-field .currency-tag {
+      position: absolute; left: 10px; top: 50%; transform: translateY(-50%);
+      font-weight: 700; font-size: .85rem; color: var(--muted); pointer-events: none;
+    }
+    .amount-field .clear-btn {
+      position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+      width: 28px; height: 28px; border-radius: 50%; border: none;
+      background: color-mix(in srgb, var(--muted) 25%, transparent); color: var(--text);
+      font-size: 1rem; font-weight: 700; cursor: pointer; display: none;
+      align-items: center; justify-content: center; z-index: 3;
+    }
+    .amount-field .clear-btn.show { display: flex; }
+    .result-field input {
+      border-color: color-mix(in srgb, var(--amber) 40%, transparent); color: var(--amber);
+    }
+    [data-theme="light"] .result-field input { color: #b86e00; }
+    .swap-btn {
+      width: 44px; height: 44px; border-radius: 50%; background: var(--amber); border: none;
+      color: #0B1F3A; font-size: 1.25rem; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 4px 14px rgba(255,159,28,.38);
+    }
+    .section-label { font-size: .75rem; color: var(--muted); margin-bottom: 6px; font-weight: 500; }
+    .chips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
+    .chip {
+      position: relative; height: 56px; border-radius: 13px; border: 2px solid transparent;
+      overflow: hidden; cursor: pointer; padding: 0; background: #0d1520;
+    }
+    [data-theme="light"] .chip { background: #c5d0dc; }
+    .chip.active {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 28%, transparent);
+    }
+    .chip-flag-img {
+      position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1;
+      transition: opacity .4s, transform .4s;
+    }
+    .chip-overlay {
+      position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+      background: rgba(0,0,0,.55); font-weight: 800; font-size: .9rem;
+      color: #fff !important; -webkit-text-fill-color: #fff;
+      opacity: 0; transform: scale(.88); transition: opacity .4s, transform .4s; z-index: 2;
+      text-shadow: 0 1px 4px rgba(0,0,0,.7);
+    }
+    .chip.show-symbol .chip-flag-img, .chip.show-name .chip-flag-img { opacity: .35; transform: scale(1.08); }
+    .chip.show-symbol .chip-overlay.symbol, .chip.show-name .chip-overlay.name { opacity: 1; transform: scale(1); }
+    .chip.active .chip-overlay { background: rgba(15,50,120,.6); }
+    .pair-hint { font-size: .72rem; color: var(--muted); text-align: center; margin-top: 4px; }
+    .pair-hint strong { color: var(--text); }
+    .footer { text-align: center; font-size: .7rem; color: var(--muted); margin-top: 4px; line-height: 1.5; }
+    .footer strong { color: var(--primary); }
+
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,.55);
+      display: none; align-items: center; justify-content: center;
+      z-index: 200; padding: 20px;
+    }
+    .modal-overlay.show { display: flex; }
+    .modal-card {
+      background: var(--card); color: var(--text); border: 1px solid var(--line);
+      border-radius: 18px; padding: 22px 20px; max-width: 340px; width: 100%;
+      box-shadow: var(--shadow);
+    }
+    .modal-card h2 { font-size: 1.15rem; margin-bottom: 12px; color: var(--primary); }
+    .modal-card p { font-size: .88rem; line-height: 1.55; color: var(--muted); margin-bottom: 8px; }
+    .modal-card .dev-name { color: var(--text); font-weight: 700; font-size: .95rem; }
+    .modal-card .close-modal {
+      margin-top: 14px; width: 100%; padding: 12px; border-radius: 12px; border: none;
+      background: var(--primary); color: #fff; font-weight: 700; font-size: .9rem; cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="brand">
+      <div class="orbit-wrap"><div class="orbit-ring"></div><div class="orbit-planet"></div></div>
+      <span>M.I.K.O Exchange</span>
+    </div>
+    <div class="header-actions">
+      <button type="button" class="icon-btn info-btn" id="infoBtn" title="About">i</button>
+      <button type="button" class="icon-btn" id="langBtn" title="Language">EN</button>
+      <button type="button" class="icon-btn theme-btn" id="themeBtn" title="Theme">☾</button>
+    </div>
+  </div>
+
+  <div class="status-bar">
+    <span class="pill offline hidden" id="offlinePill"></span>
+    <span class="pill online hidden" id="onlinePill"></span>
+    <span class="pill file hidden" id="filePill"></span>
+    <span class="pill hidden" id="changePill"></span>
+  </div>
+
+  <div class="container">
+    <div class="card">
+      <div class="card-title">
+        <span id="rateTitle">سعر الصرف</span>
+        <button type="button" class="old-new-btn" id="oldNewBtn">ليرة جديدة</button>
+      </div>
+      <div class="rates-row">
+        <div>
+          <label for="sellRate" id="sellLabel">سعر البيع</label>
+          <input type="text" id="sellRate" inputmode="decimal" placeholder="0" autocomplete="off" />
+        </div>
+        <div>
+          <label for="buyRate" id="buyLabel">سعر الشراء</label>
+          <input type="text" id="buyRate" inputmode="decimal" placeholder="0" autocomplete="off" />
+        </div>
+      </div>
+      <div class="sync-row">
+        <button type="button" class="sync-btn central" id="btnCentral">
+          <span class="ico">🏛</span><span class="spin"></span><span id="centralLabel">البنك المركزي</span>
+        </button>
+        <button type="button" class="sync-btn market" id="btnMarket">
+          <span class="ico">📈</span><span class="spin"></span><span id="marketLabel">سعر السوق</span>
+        </button>
+      </div>
+      <div class="sync-status" id="syncStatus"></div>
+    </div>
+
+    <div class="card">
+      <div class="convert-box">
+        <div class="amount-field">
+          <span class="currency-tag" id="fromTag">USD</span>
+          <input type="text" id="amount" inputmode="decimal" placeholder="0" autocomplete="off" />
+          <button type="button" class="clear-btn" id="clearAmount" aria-label="Clear">×</button>
+        </div>
+        <button type="button" class="swap-btn" id="swapBtn">⇅</button>
+        <div class="amount-field result-field">
+          <span class="currency-tag" id="toTag">SYP</span>
+          <input type="text" id="result" readonly placeholder="0" />
+        </div>
+      </div>
+      <div class="pair-hint" id="pairHint"></div>
+    </div>
+
+    <div>
+      <div class="section-label" id="fromLabel">العملة المصدر (من)</div>
+      <div class="chips" id="fromChips"></div>
+    </div>
+    <div>
+      <div class="section-label" id="toLabel">العملة الهدف (إلى)</div>
+      <div class="chips" id="toChips"></div>
+    </div>
+
+    <div class="footer">
+      <div id="lastUpdate">—</div>
+      <div style="margin-top:4px"><strong>M.I.K.O</strong> · <span id="slogan">برمجيات فورية لحياة يومية</span></div>
+      <div style="margin-top:2px;opacity:.75" id="sourceNote">أسعار السوق والمركزي · مصادر متعددة</div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="aboutModal">
+    <div class="modal-card" id="aboutCard">
+      <h2>M.I.K.O Exchange</h2>
+      <p id="aboutVersion">الإصدار 1.0.0</p>
+      <p id="aboutDesc">تطبيق تحويل عملات فوري — برمجيات فورية لحياة يومية</p>
+      <p><span id="aboutDevLabel">المبرمج</span>:<br>
+        <span class="dev-name">هفال عبده</span><br>
+        <span class="dev-name">Heval Abda</span>
+      </p>
+      <p>M.I.K.O — Micro Instant Kit Orbit</p>
+      <button type="button" class="close-modal" id="closeAbout">حسناً</button>
+    </div>
+  </div>
+
+  <script>
+  (function () {
+    function $(id) { return document.getElementById(id); }
+
+    var I18N = {
+      ar: {
+        rateTitle: "سعر الصرف", sell: "سعر البيع", buy: "سعر الشراء",
+        central: "البنك المركزي", market: "سعر السوق",
+        fromLabel: "العملة المصدر (من)", toLabel: "العملة الهدف (إلى)",
+        slogan: "برمجيات فورية لحياة يومية",
+        sourceNote: "أسعار السوق والمركزي · مصادر متعددة",
+        newLira: "ليرة جديدة", oldLira: "ليرة قديمة",
+        pairFrom: "من", pairTo: "إلى", lastUpdate: "آخر تحديث",
+        loadingCentral: "جاري جلب سعر المركزي...", loadingMarket: "جاري جلب سعر السوق...",
+        centralOk: "المركزي · شراء", marketOk: "السوق · شراء", sellWord: "بيع",
+        failCentral: "تعذر المزامنة · أدخل السعر يدوياً",
+        failMarket: "تعذر جلب سعر السوق · أدخل السعر يدوياً",
+        langBtn: "EN", offline: "أوفلاين · آخر سعر محفوظ", online: "متصل",
+        fileTip: "ملف محلي · المزامنة قد تُحجب",
+        changeUp: "السعر ارتفع", changeDown: "السعر انخفض", changeSince: "منذ آخر مرة",
+        aboutVersion: "الإصدار 1.0.0",
+        aboutDesc: "تطبيق تحويل عملات فوري — برمجيات فورية لحياة يومية",
+        aboutDev: "المبرمج", aboutOk: "حسناً",
+        names: { USD:"دولار", SYP:"سوري", IQD:"عراقي", TRY:"تركي", EUR:"يورو", EGP:"مصري", SAR:"سعودي", AED:"إماراتي" }
+      },
+      en: {
+        rateTitle: "Exchange rate", sell: "Sell rate", buy: "Buy rate",
+        central: "Central Bank", market: "Market rate",
+        fromLabel: "From currency", toLabel: "To currency",
+        slogan: "Instant software for everyday life",
+        sourceNote: "Market & official rates from multiple sources",
+        newLira: "New SYP", oldLira: "Old SYP",
+        pairFrom: "From", pairTo: "to", lastUpdate: "Last update",
+        loadingCentral: "Fetching central bank...", loadingMarket: "Fetching market rate...",
+        centralOk: "Central · buy", marketOk: "Market · buy", sellWord: "sell",
+        failCentral: "Sync failed · enter rate manually",
+        failMarket: "Market rate failed · enter manually",
+        langBtn: "ع", offline: "Offline · last saved rate", online: "Online",
+        fileTip: "Local file · sync may be blocked",
+        changeUp: "Rate up", changeDown: "Rate down", changeSince: "since last time",
+        aboutVersion: "Version 1.0.0",
+        aboutDesc: "Instant currency converter — Instant software for everyday life",
+        aboutDev: "Developer", aboutOk: "OK",
+        names: { USD:"Dollar", SYP:"Syrian", IQD:"Iraqi", TRY:"Turkish", EUR:"Euro", EGP:"Egyptian", SAR:"Saudi", AED:"UAE" }
+      }
+    };
+
+    // Embedded SVG flags (no network needed) — Syria = new independence flag
+    var FLAG_DATA = {
+      us: "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 40"><rect width="60" height="40" fill="#B22234"/><rect y="3" width="60" height="3" fill="#fff"/><rect y="9" width="60" height="3" fill="#fff"/><rect y="15" width="60" height="3" fill="#fff"/><rect y="21" width="60" height="3" fill="#fff"/><rect y="27" width="60" height="3" fill="#fff"/><rect y="33" width="60" height="3" fill="#fff"/><rect width="24" height="21" fill="#3C3B6E"/></svg>'),
+      sy: "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 40"><rect width="60" height="13.34" fill="#007A3D"/><rect y="13.34" width="60" height="13.32" fill="#fff"/><rect y="26.66" width="60" height="13.34" fill="#000"/><g fill="#CE1126"><polygon points="15,16.5 15.9,19.1 18.7,19.1 16.5,20.7 17.3,23.3 15,21.6 12.7,23.3 13.5,20.7 11.3,19.1 14.1,19.1"/><polygon points="30,16.5 30.9,19.1 33.7,19.1 31.5,20.7 32.3,23.3 30,21.6 27.7,23.3 28.5,20.7 26.3,19.1 29.1,19.1"/><polygon points="45,16.5 45.9,19.1 48.7,19.1 46.5,20.7 47.3,23.3 45,21.6 42.7,23.3 43.5,20.7 41.3,19.1 44.1,19.1"/></g></svg>'),
+      iq: "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 40"><rect width="60" height="13.3" fill="#CE1126"/><rect y="13.3" width="60" height="13.4" fill="#fff"/><rect y="26.7" width="60" height="13.3" fill="#000"/><circle cx="30" cy="20" r="3" fill="#007A3D"/></svg>'),
+      tr: "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 40"><rect width="60" height="40" fill="#E30A17"/><circle cx="25" cy="20" r="8" fill="#fff"/><circle cx="28" cy="20" r="6.5" fill="#E30A17"/><polygon fill="#fff" points="34,20 31.2,18.6 32.5,21.5 32.5,18.5 31.2,21.4"/></svg>'),
+      eu: "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 40"><rect width="60" height="40" fill="#003399"/><g fill="#FFCC00"><circle cx="30" cy="10" r="1.5"/><circle cx="40" cy="13" r="1.5"/><circle cx="45" cy="20" r="1.5"/><circle cx="40" cy="27" r="1.5"/><circle cx="30" cy="30" r="1.5"/><circle cx="20" cy="27" r="1.5"/><circle cx="15" cy="20" r="1.5"/><circle cx="20" cy="13" r="1.5"/><circle cx="35" cy="12" r="1.5"/><circle cx="42" cy="17" r="1.5"/><circle cx="42" cy="23" r="1.5"/><circle cx="35" cy="28" r="1.5"/></g></svg>'),
+      eg: "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 40"><rect width="60" height="13.3" fill="#CE1126"/><rect y="13.3" width="60" height="13.4" fill="#fff"/><rect y="26.7" width="60" height="13.3" fill="#000"/><circle cx="30" cy="20" r="3.5" fill="#C09300"/></svg>'),
+      sa: "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 40"><rect width="60" height="40" fill="#006C35"/><rect x="18" y="28" width="24" height="2" fill="#fff"/><circle cx="30" cy="18" r="5" fill="none" stroke="#fff" stroke-width="1.5"/></svg>'),
+      ae: "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 40"><rect width="60" height="13.3" fill="#00732F"/><rect y="13.3" width="60" height="13.4" fill="#fff"/><rect y="26.7" width="60" height="13.3" fill="#000"/><rect width="15" height="40" fill="#FF0000"/></svg>')
+    };
+
+    var CURRENCIES = [
+      { code: "USD", symbol: "$", flag: "us" },
+      { code: "SYP", symbol: "ل.س", flag: "sy" },
+      { code: "IQD", symbol: "د.ع", flag: "iq" },
+      { code: "TRY", symbol: "₺", flag: "tr" },
+      { code: "EUR", symbol: "€", flag: "eu" },
+      { code: "EGP", symbol: "ج.م", flag: "eg" },
+      { code: "SAR", symbol: "ر.س", flag: "sa" },
+      { code: "AED", symbol: "د.إ", flag: "ae" }
+    ];
+
+    var state = {
+      from: "USD", to: "SYP", rates: { USD: 1 },
+      useOldSyp: false, cyclePhase: 0, lang: "ar",
+      activeSource: null
+    };
+    var lastChange = null;
+    var netState = "unknown";
+
+    function t(key) { return (I18N[state.lang] && I18N[state.lang][key]) || key; }
+    function tName(code) { return (I18N[state.lang].names && I18N[state.lang].names[code]) || code; }
+
+    function applyI18n() {
+      document.documentElement.lang = state.lang;
+      document.documentElement.dir = state.lang === "ar" ? "rtl" : "ltr";
+      $("rateTitle").textContent = t("rateTitle");
+      $("sellLabel").textContent = t("sell");
+      $("buyLabel").textContent = t("buy");
+      $("centralLabel").textContent = t("central");
+      $("marketLabel").textContent = t("market");
+      $("fromLabel").textContent = t("fromLabel");
+      $("toLabel").textContent = t("toLabel");
+      $("slogan").textContent = t("slogan");
+      $("sourceNote").textContent = t("sourceNote");
+      $("langBtn").textContent = t("langBtn");
+      $("oldNewBtn").textContent = state.useOldSyp ? t("oldLira") : t("newLira");
+      $("offlinePill").textContent = t("offline");
+      $("onlinePill").textContent = t("online");
+      $("filePill").textContent = t("fileTip");
+      $("aboutVersion").textContent = t("aboutVersion");
+      $("aboutDesc").textContent = t("aboutDesc");
+      $("aboutDevLabel").textContent = t("aboutDev");
+      $("closeAbout").textContent = t("aboutOk");
+      updateTags();
+      refreshChips();
+      renderChangePill();
+      updateNetworkPills();
+    }
+
+    function updateTags() {
+      $("fromTag").textContent = state.from;
+      $("toTag").textContent = state.to;
+      $("pairHint").innerHTML = t("pairFrom") + " <strong>" + state.from + "</strong> " + t("pairTo") + " <strong>" + state.to + "</strong>";
+    }
+
+    function buildChipRow(containerId, selected, onSelect) {
+      var box = $(containerId);
+      box.innerHTML = "";
+      CURRENCIES.forEach(function (c) {
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "chip" + (c.code === selected ? " active" : "");
+        btn.innerHTML =
+          '<img class="chip-flag-img" src="' + FLAG_DATA[c.flag] + '" alt="' + c.code + '"/>' +
+          '<span class="chip-overlay symbol">' + c.symbol + '</span>' +
+          '<span class="chip-overlay name">' + tName(c.code) + '</span>';
+        btn.addEventListener("click", function () { onSelect(c.code); });
+        box.appendChild(btn);
+      });
+    }
+
+    function refreshChips() {
+      buildChipRow("fromChips", state.from, function (code) {
+        if (code === state.to) state.to = state.from;
+        state.from = code;
+        refreshChips(); updateTags(); updateRateFieldsFromMap(); convert(); save(false);
+      });
+      buildChipRow("toChips", state.to, function (code) {
+        if (code === state.from) state.from = state.to;
+        state.to = code;
+        refreshChips(); updateTags(); updateRateFieldsFromMap(); convert(); save(false);
+      });
+    }
+
+    function startCycle() {
+      setInterval(function () {
+        state.cyclePhase = (state.cyclePhase + 1) % 3;
+        document.querySelectorAll(".chip").forEach(function (ch) {
+          ch.classList.remove("show-symbol", "show-name");
+          if (state.cyclePhase === 1) ch.classList.add("show-symbol");
+          if (state.cyclePhase === 2) ch.classList.add("show-name");
+        });
+      }, 1500);
+    }
+
+    function parseNum(str) {
+      if (!str) return 0;
+      return parseFloat(String(str).replace(/,/g, "").replace(/[٠-٩]/g, function (d) {
+        return "0123456789"["٠١٢٣٤٥٦٧٨٩".indexOf(d)];
+      })) || 0;
+    }
+
+    function formatNumber(n) {
+      if (!isFinite(n) || n === 0) return "";
+      var abs = Math.abs(n);
+      var digits = abs >= 100 ? 2 : abs >= 1 ? 3 : 4;
+      return n.toLocaleString("en-US", { maximumFractionDigits: digits });
+    }
+
+    function updateRateFieldsFromMap() {
+      var rFrom = state.rates[state.from];
+      var rTo = state.rates[state.to];
+      if (!(rFrom && rTo && rFrom > 0)) return;
+      var mid = rTo / rFrom;
+      if (state.useOldSyp) {
+        if (state.to === "SYP" && state.from !== "SYP") mid *= 100;
+        if (state.from === "SYP" && state.to !== "SYP") mid /= 100;
+      }
+      var decimals = mid >= 100 ? 2 : mid >= 1 ? 3 : 4;
+      $("sellRate").value = (mid * 1.005).toFixed(decimals);
+      $("buyRate").value = (mid * 0.995).toFixed(decimals);
+    }
+
+    function convert() {
+      var amount = parseNum($("amount").value);
+      if (amount === 0) { $("result").value = ""; return; }
+      var rFrom = state.rates[state.from];
+      var rTo = state.rates[state.to];
+      var result;
+      if (rFrom && rTo && rFrom > 0) {
+        result = (amount / rFrom) * rTo;
+      } else {
+        var sell = parseNum($("sellRate").value);
+        if (sell === 0) { $("result").value = ""; return; }
+        result = amount * sell;
+      }
+      if (state.useOldSyp) {
+        if (state.to === "SYP") result *= 100;
+        if (state.from === "SYP") result /= 100;
+      }
+      $("result").value = formatNumber(result);
+    }
+
+    function sanitize(raw) {
+      var s = String(raw || "").replace(/[^\d٠-٩.,]/g, "");
+      s = s.replace(/[٠-٩]/g, function (d) { return "0123456789"["٠١٢٣٤٥٦٧٨٩".indexOf(d)]; });
+      var parts = s.split(".");
+      if (parts.length > 2) s = parts[0] + "." + parts.slice(1).join("");
+      return s;
+    }
+
+    function bindNumeric(el, onValid) {
+      el.addEventListener("input", function () {
+        var cleaned = sanitize(el.value);
+        if (cleaned !== el.value) el.value = cleaned;
+        var ok = cleaned === "" || /^\d*\.?\d*$/.test(cleaned.replace(/,/g, ""));
+        el.classList.toggle("invalid", !ok);
+        if (ok && onValid) onValid();
+      });
+      el.addEventListener("keypress", function (e) {
+        if (e.key.length === 1 && !/[\d٠-٩.,]/.test(e.key) && !e.ctrlKey && !e.metaKey) e.preventDefault();
+      });
+    }
+
+    function toggleClearBtn() {
+      $("clearAmount").classList.toggle("show", ($("amount").value || "").length > 0);
+    }
+
+    function setActiveSource(src) {
+      state.activeSource = src;
+      $("btnCentral").classList.toggle("source-active", src === "central");
+      $("btnMarket").classList.toggle("source-active", src === "market");
+    }
+
+    function updateNetworkPills() {
+      $("offlinePill").classList.toggle("hidden", netState !== "offline");
+      $("onlinePill").classList.toggle("hidden", netState !== "online");
+    }
+
+    function renderChangePill() {
+      var pill = $("changePill");
+      if (!lastChange) { pill.classList.add("hidden"); return; }
+      pill.textContent = (lastChange.up ? t("changeUp") : t("changeDown")) + " " + lastChange.pct + "% " + t("changeSince");
+      pill.classList.remove("hidden", "change-up", "change-down");
+      pill.classList.add(lastChange.up ? "change-up" : "change-down");
+    }
+
+    function showRateChange(prevRate, newRate) {
+      if (!prevRate || !newRate || prevRate <= 0) { lastChange = null; renderChangePill(); return; }
+      var pct = ((newRate - prevRate) / prevRate) * 100;
+      if (Math.abs(pct) < 0.05) { lastChange = null; renderChangePill(); return; }
+      lastChange = { up: pct > 0, pct: Math.abs(pct).toFixed(2) };
+      renderChangePill();
+    }
+
+    function load() {
+      try {
+        var d = JSON.parse(localStorage.getItem("miko_exchange_v7") || "{}");
+        if (d.from) state.from = d.from;
+        if (d.to) state.to = d.to;
+        if (d.lang) state.lang = d.lang;
+        if (d.rates) for (var k in d.rates) state.rates[k] = d.rates[k];
+        if (d.useOldSyp) { state.useOldSyp = true; $("oldNewBtn").classList.add("active"); }
+        if (d.sellRate) $("sellRate").value = d.sellRate;
+        if (d.buyRate) $("buyRate").value = d.buyRate;
+        if (d.theme === "light") {
+          document.documentElement.setAttribute("data-theme", "light");
+          $("themeBtn").textContent = "☀";
+        }
+        if (d.activeSource) setActiveSource(d.activeSource);
+        if (d.lastUpdate) $("lastUpdate").textContent = t("lastUpdate") + ": " + d.lastUpdate;
+        if (d.snapshotSypRate != null && state.rates.SYP) showRateChange(d.snapshotSypRate, state.rates.SYP);
+      } catch (e) {}
+    }
+
+    function save(updateSnapshot) {
+      var now = new Date();
+      var stamp = now.toLocaleDateString(state.lang === "ar" ? "ar" : "en") + " " +
+        now.toLocaleTimeString(state.lang === "ar" ? "ar" : "en", { hour: "2-digit", minute: "2-digit" });
+      var prevSnap = null;
+      try {
+        var old = JSON.parse(localStorage.getItem("miko_exchange_v7") || "{}");
+        prevSnap = old.snapshotSypRate;
+      } catch (e) {}
+      if (updateSnapshot && prevSnap != null && state.rates.SYP) showRateChange(prevSnap, state.rates.SYP);
+      localStorage.setItem("miko_exchange_v7", JSON.stringify({
+        from: state.from, to: state.to, rates: state.rates,
+        useOldSyp: state.useOldSyp, lang: state.lang, activeSource: state.activeSource,
+        sellRate: $("sellRate").value, buyRate: $("buyRate").value,
+        theme: document.documentElement.getAttribute("data-theme") || "dark",
+        lastUpdate: stamp,
+        snapshotSypRate: updateSnapshot && state.rates.SYP ? state.rates.SYP : (prevSnap != null ? prevSnap : state.rates.SYP)
+      }));
+      $("lastUpdate").textContent = t("lastUpdate") + ": " + stamp;
+    }
+
+    async function enrichOtherRates(preferParallelIqd) {
+      try {
+        var res = await fetch("https://open.er-api.com/v6/latest/USD", { cache: "no-store" });
+        if (!res.ok) return;
+        var j = await res.json();
+        if (j.result !== "success" || !j.rates) return;
+        ["EUR", "TRY", "SAR", "AED", "EGP"].forEach(function (code) {
+          if (j.rates[code]) state.rates[code] = j.rates[code];
+        });
+        if (j.rates.IQD) state.rates.IQD = preferParallelIqd ? j.rates.IQD * 1.11 : j.rates.IQD;
+      } catch (e) {}
+    }
+
+    async function fetchCentral() {
+      var btn = $("btnCentral");
+      btn.classList.add("loading");
+      $("syncStatus").textContent = t("loadingCentral");
+      $("syncStatus").className = "sync-status";
+      try {
+        var res = await fetch("https://liraty.com/api/v1/official", { cache: "no-store" });
+        if (!res.ok) throw new Error("net");
+        var j = await res.json();
+        var buy = Number(j.usd && j.usd.buy), sell = Number(j.usd && j.usd.sell);
+        if (!buy || !sell) throw new Error("data");
+        state.rates.SYP = (buy + sell) / 2;
+        state.rates.USD = 1;
+        await enrichOtherRates(false);
+        updateRateFieldsFromMap();
+        setActiveSource("central");
+        netState = "online"; updateNetworkPills();
+        $("syncStatus").textContent = t("centralOk") + " " + buy + " / " + t("sellWord") + " " + sell + " ✓";
+        $("syncStatus").className = "sync-status ok";
+        save(true); convert();
+      } catch (e) {
+        $("syncStatus").textContent = t("failCentral");
+        $("syncStatus").className = "sync-status err";
+        if (navigator.onLine === false) { netState = "offline"; updateNetworkPills(); }
+      } finally { btn.classList.remove("loading"); }
+    }
+
+    async function fetchMarket() {
+      var btn = $("btnMarket");
+      btn.classList.add("loading");
+      $("syncStatus").textContent = t("loadingMarket");
+      $("syncStatus").className = "sync-status";
+      try {
+        var res = await fetch("https://liraty.com/api/v1/latest?city=hasakah", { cache: "no-store" });
+        if (!res.ok) throw new Error("net");
+        var j = await res.json();
+        if (!j.rates || !Array.isArray(j.rates)) throw new Error("data");
+        var byCode = {};
+        j.rates.forEach(function (r) { byCode[r.code] = r; });
+        if (byCode.USD) {
+          state.rates.SYP = (Number(byCode.USD.buy) + Number(byCode.USD.sell)) / 2;
+          state.rates.USD = 1;
+        }
+        await enrichOtherRates(true);
+        var sypPerUsd = state.rates.SYP;
+        ["EUR", "TRY", "SAR", "AED", "EGP"].forEach(function (code) {
+          if (byCode[code] && sypPerUsd) {
+            var u = (Number(byCode[code].buy) + Number(byCode[code].sell)) / 2;
+            if (u > 0) state.rates[code] = sypPerUsd / u;
+          }
+        });
+        updateRateFieldsFromMap();
+        setActiveSource("market");
+        netState = "online"; updateNetworkPills();
+        var usd = byCode.USD;
+        var iqd = state.rates.IQD ? (" · IQD≈" + Math.round(state.rates.IQD)) : "";
+        $("syncStatus").textContent = usd
+          ? t("marketOk") + " " + usd.buy + " / " + t("sellWord") + " " + usd.sell + iqd + " ✓"
+          : t("marketOk") + iqd + " ✓";
+        $("syncStatus").className = "sync-status ok";
+        save(true); convert();
+      } catch (e) {
+        $("syncStatus").textContent = t("failMarket");
+        $("syncStatus").className = "sync-status err";
+        if (navigator.onLine === false) { netState = "offline"; updateNetworkPills(); }
+      } finally { btn.classList.remove("loading"); }
+    }
+
+    // Events
+    bindNumeric($("amount"), function () { convert(); toggleClearBtn(); });
+    bindNumeric($("sellRate"), function () {
+      var sell = parseNum($("sellRate").value);
+      if (sell > 0 && state.from !== state.to) {
+        // Convert displayed rate back to NEW units for storage
+        var store = sell;
+        if (state.useOldSyp) {
+          if (state.to === "SYP" && state.from !== "SYP") store = sell / 100;
+          if (state.from === "SYP" && state.to !== "SYP") store = sell * 100;
+        }
+        if (state.from === "USD") state.rates[state.to] = store;
+        else if (state.to === "USD") state.rates[state.from] = 1 / store;
+      }
+      convert();
+    });
+    bindNumeric($("buyRate"), function () { convert(); });
+
+    $("clearAmount").addEventListener("click", function () {
+      $("amount").value = ""; $("result").value = ""; toggleClearBtn(); $("amount").focus();
+    });
+
+    $("swapBtn").addEventListener("click", function () {
+      var tmp = state.from; state.from = state.to; state.to = tmp;
+      if ($("result").value) $("amount").value = sanitize($("result").value);
+      refreshChips(); updateTags(); updateRateFieldsFromMap(); convert(); toggleClearBtn(); save(false);
+    });
+
+    $("btnCentral").addEventListener("click", fetchCentral);
+    $("btnMarket").addEventListener("click", fetchMarket);
+
+    $("oldNewBtn").addEventListener("click", function () {
+      state.useOldSyp = !state.useOldSyp;
+      $("oldNewBtn").textContent = state.useOldSyp ? t("oldLira") : t("newLira");
+      $("oldNewBtn").classList.toggle("active", state.useOldSyp);
+      updateRateFieldsFromMap();
+      convert();
+      save(false);
+    });
+
+    $("langBtn").addEventListener("click", function () {
+      state.lang = state.lang === "ar" ? "en" : "ar";
+      applyI18n();
+      save(false);
+    });
+
+    $("themeBtn").addEventListener("click", function () {
+      var next = document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light";
+      if (next === "light") document.documentElement.setAttribute("data-theme", "light");
+      else document.documentElement.removeAttribute("data-theme");
+      $("themeBtn").textContent = next === "light" ? "☀" : "☾";
+      document.querySelector('meta[name="theme-color"]').content = next === "light" ? "#F3F6F9" : "#0E131A";
+      save(false);
+    });
+
+    // About modal — reliable close
+    $("infoBtn").addEventListener("click", function () {
+      applyI18n();
+      $("aboutModal").classList.add("show");
+    });
+    $("closeAbout").addEventListener("click", function (e) {
+      e.preventDefault(); e.stopPropagation();
+      $("aboutModal").classList.remove("show");
+    });
+    $("aboutModal").addEventListener("click", function (e) {
+      if (e.target === $("aboutModal")) $("aboutModal").classList.remove("show");
+    });
+    $("aboutCard").addEventListener("click", function (e) { e.stopPropagation(); });
+
+    window.addEventListener("online", function () { netState = "online"; updateNetworkPills(); });
+    window.addEventListener("offline", function () { netState = "offline"; updateNetworkPills(); });
+
+    // Init
+    load();
+    applyI18n();
+    convert();
+    toggleClearBtn();
+    startCycle();
+    updateNetworkPills();
+    if (location.protocol === "file:") $("filePill").classList.remove("hidden");
+  })();
+  </script>
+</body>
+</html>
